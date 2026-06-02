@@ -1,0 +1,1841 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Samsung CRM Dashboard - ShopVibe Edition</title>
+  
+  <!-- Premium Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Styling CDNs -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Charting & Data Parsing CDNs -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+  
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Tailwind Custom Configuration -->
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              primary: '#D946EF',    /* Fuchsia */
+              secondary: '#22D3EE',  /* Cyan */
+              tertiary: '#FACC15',   /* Yellow */
+              slate: {
+                50: '#F8FAFC',
+                100: '#F1F5F9',
+                150: '#E2E8F0',
+                200: '#E2E8F0',
+                700: '#334155',
+                800: '#1E293B',
+                850: '#111827',
+                900: '#0F172A',
+                950: '#020617'
+              }
+            }
+          },
+          fontFamily: {
+            sans: ['Nunito', 'sans-serif'],
+            heading: ['Poppins', 'sans-serif']
+          },
+          borderRadius: {
+            '2xl': '16px'
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Nunito', sans-serif;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      font-family: 'Poppins', sans-serif;
+    }
+    /* Simple custom style scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .dark ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 99px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(15, 23, 42, 0.08);
+      border-radius: 99px;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 dark:bg-brand-slate-950 text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-300 md:pl-64">
+
+  <!-- =========================================================
+       SIDEBAR NAVIGATION (DESKTOP & MOBILE TRANSITIONS)
+       ========================================================= -->
+  <aside id="sidebar-panel" class="hidden md:flex flex-col w-64 h-screen fixed top-0 left-0 z-30 bg-brand-slate-900 border-r border-slate-800 text-slate-100 p-6">
+    <!-- Brand Header -->
+    <div class="flex items-center gap-3 pb-6 border-b border-slate-800">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-primary to-brand-secondary flex items-center justify-center p-0.5 shadow-md shadow-brand-primary/20">
+        <div class="w-full h-full rounded-lg bg-brand-slate-900 flex items-center justify-center text-white font-extrabold text-lg tracking-wider">
+          S
+        </div>
+      </div>
+      <div>
+        <div class="flex items-center gap-1.5 animate-pulse">
+          <span class="font-extrabold text-sm uppercase tracking-widest text-slate-100">SAMSUNG</span>
+          <span class="text-[10px] font-black px-1.5 py-0.5 bg-brand-primary/20 text-brand-primary rounded uppercase">CRM</span>
+        </div>
+        <span class="text-[10px] text-slate-400 font-medium tracking-wide">ShopVibe Design System</span>
+      </div>
+    </div>
+
+    <!-- Navigation List Links -->
+    <div class="flex-1 py-8 space-y-2">
+      <span class="text-[10px] font-bold text-slate-500 uppercase tracking-widest block mb-4 px-2">Management Hub</span>
+      
+      <button onclick="switchTab('sales')" id="nav-btn-sales" class="w-full flex items-center gap-4 px-4 py-3.5 rounded-xl transition-all duration-200 text-left cursor-pointer group bg-slate-800 border-l-4 border-l-brand-primary text-slate-100">
+        <i data-lucide="layout-dashboard" class="w-5 h-5 text-brand-primary group-hover:scale-110 transition-transform"></i>
+        <div>
+          <span class="block text-sm font-bold tracking-tight">Sales Performance</span>
+          <span class="block text-[10px] text-slate-500 mt-0.5">Revenue & Region stats</span>
+        </div>
+      </button>
+
+      <button onclick="switchTab('product')" id="nav-btn-product" class="w-full flex items-center gap-4 px-4 py-3.5 rounded-xl transition-all duration-200 text-left cursor-pointer group text-slate-400 hover:bg-slate-800/50 hover:text-slate-100 border-l-4 border-l-transparent">
+        <i data-lucide="award" class="w-5 h-5 text-slate-400 group-hover:scale-110 transition-transform"></i>
+        <div>
+          <span class="block text-sm font-bold tracking-tight">Product & Customer</span>
+          <span class="block text-[10px] text-slate-500 mt-0.5">Devices & Audiences</span>
+        </div>
+      </button>
+    </div>
+
+    <!-- Foot Guide Info Card -->
+    <div class="bg-brand-slate-800/40 border border-slate-800 rounded-2xl p-4 text-center mt-auto">
+      <i data-lucide="help-circle" class="w-6 h-6 text-brand-secondary mx-auto mb-2"></i>
+      <span class="text-xs font-bold text-slate-200 block">Responsive Engine</span>
+      <p class="text-[10px] text-slate-400 leading-relaxed mt-1">Upload any corporate Samsung Excel CSV file to dynamically reconstruct visual metrics.</p>
+    </div>
+  </aside>
+
+  <!-- Mobile Drawer Trigger Overlay -->
+  <div id="mobile-sidebar" class="hidden fixed inset-0 bg-black/60 z-40 transition-opacity duration-200">
+    <div class="w-64 h-full bg-brand-slate-900 text-slate-100 p-6 flex flex-col justify-between">
+      <div class="space-y-6">
+        <div class="flex justify-between items-center pb-4 border-b border-slate-800">
+          <div class="flex items-center gap-3">
+            <span class="font-extrabold text-sm uppercase tracking-widest text-slate-100">SAMSUNG</span>
+            <span class="text-[10px] font-black px-1.5 py-0.5 bg-brand-primary/20 text-brand-primary rounded uppercase">CRM</span>
+          </div>
+          <button onclick="toggleMobileSidebar(false)" class="p-1 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <div class="space-y-2">
+          <button onclick="switchTab('sales'); toggleMobileSidebar(false);" id="m-nav-sales" class="w-full flex items-center gap-4 px-4 py-3.5 rounded-xl text-left bg-slate-800 border-l-4 border-l-brand-primary text-slate-100">
+            <i data-lucide="layout-dashboard" class="w-5 h-5 text-brand-primary"></i>
+            <span class="text-sm font-bold">Sales Performance</span>
+          </button>
+          <button onclick="switchTab('product'); toggleMobileSidebar(false);" id="m-nav-product" class="w-full flex items-center gap-4 px-4 py-3.5 rounded-xl text-left text-slate-450 hover:bg-slate-800/30">
+            <i data-lucide="award" class="w-5 h-5 text-slate-400"></i>
+            <span class="text-sm font-bold">Product & Customer</span>
+          </button>
+        </div>
+      </div>
+      <div class="text-[10px] text-slate-550 border-t border-slate-800 pt-4 text-center">
+        Powered by ShopVibe Client
+      </div>
+    </div>
+  </div>
+
+
+  <!-- =========================================================
+       STICKY HEADER COMPONENT
+       ========================================================= -->
+  <header class="sticky top-0 z-20 w-full bg-white/80 dark:bg-brand-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-6 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <!-- Action Status Details -->
+    <div>
+      <div class="flex items-center gap-2">
+        <i data-lucide="layers" class="w-5 h-5 text-brand-primary"></i>
+        <h1 id="header-page-title" class="text-xl md:text-2xl font-black text-slate-900 dark:text-slate-100 tracking-tight">
+          Sales Performance Hub
+        </h1>
+        <span class="inline-flex items-center gap-1.2 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-650 dark:text-slate-350">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse mr-1"></span>
+          <span id="active-record-badge">0</span> Records Connected
+        </span>
+      </div>
+      <p id="header-page-subtitle" class="text-xs text-slate-400 dark:text-slate-500 mt-1 max-w-xl">
+        Outlining strategic performance targets, regional revenue shares, and dual-axis profit analyses
+      </p>
+    </div>
+
+    <!-- Toolbar controls -->
+    <div class="flex flex-wrap items-center gap-2.5">
+      <!-- Reset simulation -->
+      <button onclick="resetToMockData()" title="Re-initialize default database" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-brand-slate-800 text-slate-550 dark:text-slate-300 hover:text-brand-primary hover:border-brand-primary/20 hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer transition-all duration-200">
+        <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+      </button>
+
+      <!-- CSV Uploader input -->
+      <input type="file" id="csv-file-element" accept=".csv" onchange="handleCSVUpload(event)" class="hidden">
+      <label for="csv-file-element" title="Upload custom Samsung sales dataset" class="px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-250 dark:border-slate-700 bg-white dark:bg-brand-slate-800 text-slate-650 dark:text-slate-200 hover:text-brand-secondary hover:border-brand-secondary/30 hover:bg-slate-50 dark:hover:bg-slate-700 flex items-center gap-2 cursor-pointer transition-all duration-200">
+        <i data-lucide="upload" class="w-4 h-4 text-brand-secondary"></i>
+        <span>Upload CSV</span>
+      </label>
+
+      <!-- Download template format -->
+      <button onclick="downloadCSVTemplate()" title="Format details & template" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-brand-slate-800 text-slate-500 dark:text-slate-300 hover:text-brand-tertiary hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer transition-all">
+        <i data-lucide="file-spreadsheet" class="w-4 h-4 text-brand-tertiary"></i>
+      </button>
+
+      <!-- Export to clean sheet file -->
+      <button onclick="triggerCSVExport()" title="Export dynamic row list to CSV" class="px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 bg-white dark:bg-brand-slate-850 text-slate-650 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-750 flex items-center gap-2 cursor-pointer transition-all">
+        <i data-lucide="download" class="w-4 h-4 text-emerald-500"></i>
+        <span class="hidden sm:inline">Export CSV</span>
+      </button>
+
+      <!-- Export Dashboard page to PNG -->
+      <button onclick="triggerPNGExport()" class="px-4 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-brand-primary to-violet-600 hover:from-brand-primary hover:to-violet-700 text-white shadow-md shadow-brand-primary/15 transition-all duration-200 flex items-center gap-2 cursor-pointer">
+        <i data-lucide="layers" class="w-4 h-4"></i>
+        <span>Capture Dashboard PNG</span>
+      </button>
+
+      <!-- Theme switch button -->
+      <button onclick="toggleDarkMode()" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-brand-slate-800 text-yellow-500 dark:text-violet-400 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer transition-all">
+        <span id="sun-icon" class="hidden"><i data-lucide="sun" class="w-4.5 h-4.5"></i></span>
+        <span id="moon-icon"><i data-lucide="moon" class="w-4.5 h-4.5"></i></span>
+      </button>
+    </div>
+  </header>
+
+
+  <!-- =========================================================
+       MAIN WORKSPACE COMPONENT
+       ========================================================= -->
+  <main class="p-6 space-y-6 max-w-[1600px] mx-auto pb-16">
+    
+    <!-- Mobile Navigation Top Banner -->
+    <div class="flex md:hidden items-center justify-between bg-white dark:bg-brand-slate-900 border border-slate-200 dark:border-slate-800 p-3.5 rounded-2xl shadow-sm">
+      <div class="flex items-center gap-2">
+        <span class="font-black text-sm tracking-tight text-brand-primary">SAMSUNG</span>
+        <span class="text-[10px] font-black px-1 py-0.5 bg-cyan-500/10 text-cyan-400 rounded">CRM</span>
+      </div>
+      <button onclick="toggleMobileSidebar(true)" class="flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-xl text-xs font-bold">
+        <i data-lucide="menu" class="w-4 h-4"></i>
+        <span>Menu</span>
+      </button>
+    </div>
+
+    <!-- =========================================================
+         GLOBAL CONTROL FILTER PANEL
+         ========================================================= -->
+    <div class="bg-white dark:bg-brand-slate-900 border border-slate-150 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-5">
+      <div class="flex justify-between items-center pb-3 border-b border-slate-100 dark:border-slate-800">
+        <div class="flex items-center gap-2">
+          <i data-lucide="filter" class="w-4 h-4 text-brand-primary"></i>
+          <h2 class="text-xs font-extrabold text-slate-800 dark:text-slate-100 uppercase tracking-wider font-heading">
+            Filter Controls
+          </h2>
+        </div>
+        <button onclick="clearAllFilters()" class="text-xs text-slate-400 hover:text-brand-primary dark:hover:text-brand-primary font-bold flex items-center gap-1 cursor-pointer transition-colors">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          <span>Reset Filters</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <!-- Date Timeline picker -->
+        <div class="space-y-1.5 md:col-span-2">
+          <label class="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase flex items-center gap-1">
+            <i data-lucide="calendar" class="w-3.5 h-3.5 text-brand-secondary"></i>
+            <span>Timeline Range</span>
+          </label>
+          <div class="flex items-center gap-2">
+            <input type="date" id="filter-start-date" onchange="onFilterChanged()" class="w-full text-xs font-bold px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-750 dark:text-slate-300 rounded-xl focus:border-brand-secondary focus:outline-none">
+            <span class="text-slate-400 font-bold text-xs">to</span>
+            <input type="date" id="filter-end-date" onchange="onFilterChanged()" class="w-full text-xs font-bold px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-750 dark:text-slate-300 rounded-xl focus:border-brand-secondary focus:outline-none">
+          </div>
+          
+          <!-- Chips timeline shortcuts -->
+          <div class="flex flex-wrap gap-1.5 pt-1.5">
+            <button onclick="setTimelineScope(3)" class="text-[10px] font-bold px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-brand-secondary hover:bg-brand-secondary/10 transition-all cursor-pointer">Last 3M</button>
+            <button onclick="setTimelineScope(6)" class="text-[10px] font-bold px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-brand-secondary hover:bg-brand-secondary/10 transition-all cursor-pointer">Last 6M</button>
+            <button onclick="setTimelineScope(12)" class="text-[10px] font-bold px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-brand-secondary hover:bg-brand-secondary/10 transition-all cursor-pointer">YTD Scope</button>
+            <button onclick="setTimelineScope(-1)" class="text-[10px] font-bold px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-brand-secondary hover:bg-brand-secondary/10 transition-all cursor-pointer">All Time</button>
+          </div>
+        </div>
+
+        <!-- Product Category Selector -->
+        <div class="space-y-1.5">
+          <label class="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase flex items-center gap-1 font-heading">
+            <i data-lucide="tag" class="w-3.5 h-3.5 text-brand-primary animate-pulse"></i>
+            <span>Product division</span>
+          </label>
+          <select id="filter-category" onchange="onFilterChanged()" class="w-full text-xs font-bold px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 rounded-xl focus:border-brand-primary focus:outline-none">
+            <option value="All">All Divisions</option>
+            <option value="Smartphone">Smartphone</option>
+            <option value="Tablet">Tablet</option>
+            <option value="Laptop">Laptop</option>
+            <option value="TV">TV</option>
+            <option value="Accessories">Accessories</option>
+          </select>
+        </div>
+
+        <!-- Regional Scope -->
+        <div class="space-y-1.5">
+          <label class="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase flex items-center gap-1 font-heading">
+            <i data-lucide="map-pin" class="w-3.5 h-3.5 text-brand-tertiary"></i>
+            <span>Target Region</span>
+          </label>
+          <select id="filter-region" onchange="onFilterChanged()" class="w-full text-xs font-bold px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 rounded-xl focus:border-brand-tertiary focus:outline-none">
+            <option value="All">All Regions</option>
+            <option value="North America">North America</option>
+            <option value="Europe">Europe</option>
+            <option value="Asia Pacific">Asia Pacific</option>
+            <option value="Latin America">Latin America</option>
+            <option value="Middle East & Africa">Middle East & Africa</option>
+          </select>
+        </div>
+
+        <!-- Corporate Segment -->
+        <div class="space-y-1.5">
+          <label class="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase flex items-center gap-1 font-heading">
+            <i data-lucide="users" class="w-3.5 h-3.5 text-indigo-400"></i>
+            <span>Audience type</span>
+          </label>
+          <select id="filter-customer" onchange="onFilterChanged()" class="w-full text-xs font-bold px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 rounded-xl focus:border-indigo-500 focus:outline-none">
+            <option value="All">All Audiences</option>
+            <option value="Retail">Retail</option>
+            <option value="Corporate">Corporate</option>
+            <option value="Education">Education</option>
+            <option value="Developer">Developer</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- =========================================================
+         PAGE/TAB 1: SALES PERFORMANCE WORKSPACE
+         ========================================================= -->
+    <div id="tab-content-sales" class="space-y-6">
+      
+      <!-- Primary KPI cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        
+        <!-- Total Revenue KPI card -->
+        <div class="rounded-2xl bg-white dark:bg-brand-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-sm border-l-4 border-l-brand-primary flex justify-between items-center hover:-translate-y-1 hover:scale-[1.01] transition-transform duration-300">
+          <div class="space-y-2">
+            <span class="text-xs font-bold tracking-wider text-slate-400 dark:text-slate-500 uppercase font-heading">Aggregate Revenue</span>
+            <h3 id="kpi-val-revenue" class="text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-slate-100 font-heading tracking-tight">$0</h3>
+            <div class="flex items-center gap-1.5 pt-1">
+              <span id="kpi-pct-revenue" class="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500">+0%</span>
+              <span class="text-[10px] text-slate-400 dark:text-slate-500 font-medium">vs prior period</span>
+            </div>
+          </div>
+          <div class="p-4 rounded-xl bg-fuchsia-500/10 text-brand-primary">
+            <i data-lucide="dollar-sign" class="w-6 h-6 stroke-[2]"></i>
+          </div>
+        </div>
+
+        <!-- Total Orders card -->
+        <div class="rounded-2xl bg-white dark:bg-brand-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-sm border-l-4 border-l-brand-secondary flex justify-between items-center hover:-translate-y-1 hover:scale-[1.01] transition-transform duration-300">
+          <div class="space-y-2">
+            <span class="text-xs font-bold tracking-wider text-slate-400 dark:text-slate-500 uppercase font-heading">Consolidated Orders</span>
+            <h3 id="kpi-val-orders" class="text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-slate-100 font-heading tracking-tight">0</h3>
+            <div class="flex items-center gap-1.5 pt-1">
+              <span id="kpi-pct-orders" class="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500">+0%</span>
+              <span class="text-[10px] text-slate-400 dark:text-slate-500 font-medium">vs prior period</span>
+            </div>
+          </div>
+          <div class="p-4 rounded-xl bg-cyan-500/10 text-brand-secondary">
+            <i data-lucide="shopping-bag" class="w-6 h-6 stroke-[2]"></i>
+          </div>
+        </div>
+
+        <!-- Total Units Shipped card -->
+        <div class="rounded-2xl bg-white dark:bg-brand-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-sm border-l-4 border-l-brand-tertiary flex justify-between items-center hover:-translate-y-1 hover:scale-[1.01] transition-transform duration-300">
+          <div class="space-y-2">
+            <span class="text-xs font-bold tracking-wider text-slate-400 dark:text-slate-500 uppercase font-heading">Units Shipped Index</span>
+            <h3 id="kpi-val-units" class="text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-slate-100 font-heading tracking-tight">0</h3>
+            <div class="flex items-center gap-1.5 pt-1">
+              <span id="kpi-pct-units" class="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500">+0%</span>
+              <span class="text-[10px] text-slate-400 dark:text-slate-500 font-medium">vs prior period</span>
+            </div>
+          </div>
+          <div class="p-4 rounded-xl bg-yellow-500/10 text-brand-tertiary">
+            <i data-lucide="trending-up" class="w-6 h-6 stroke-[2]"></i>
+          </div>
+        </div>
+
+        <!-- Average Order Value (AOV) -->
+        <div class="rounded-2xl bg-white dark:bg-brand-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-sm border-l-4 border-violet-500 flex justify-between items-center hover:-translate-y-1 hover:scale-[1.01] transition-transform duration-300">
+          <div class="space-y-2">
+            <span class="text-xs font-bold tracking-wider text-slate-400 dark:text-slate-500 uppercase font-heading">Average Order Value</span>
+            <h3 id="kpi-val-aov" class="text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-slate-100 font-heading tracking-tight">$0</h3>
+            <div class="flex items-center gap-1.5 pt-1">
+              <span id="kpi-pct-aov" class="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500">+0%</span>
+              <span class="text-[10px] text-slate-400 dark:text-slate-500 font-medium">vs prior period</span>
+            </div>
+          </div>
+          <div class="p-4 rounded-xl bg-violet-500/10 text-violet-400">
+            <i data-lucide="coins" class="w-6 h-6 stroke-[2]"></i>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- General Line Trend and Revenue vs Profit Charts -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        
+        <!-- Monthly revenue timeline chart -->
+        <div class="bg-white dark:bg-brand-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-4">
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900 dark:text-slate-100 font-heading">Monthly Revenue Trend</h3>
+            <p class="text-xs text-slate-400 dark:text-slate-500">Gross monthly revenue timeline spanning chosen periods</p>
+          </div>
+          <div class="relative h-[300px]">
+            <canvas id="chart-monthly-trend"></canvas>
+          </div>
+        </div>
+
+        <!-- Revenue vs Profit Analysis bar/line (Dual Axis) -->
+        <div class="bg-white dark:bg-brand-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-4">
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900 dark:text-slate-100 font-heading">Revenue vs Profit Analysis</h3>
+            <p class="text-xs text-slate-400 dark:text-slate-500">Dual Axis comparison showing product income margins against gross profits</p>
+          </div>
+          <div class="relative h-[300px]">
+            <canvas id="chart-dual-axis"></canvas>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Regional Share performance by Region -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Sales performance region card bar chart -->
+        <div class="lg:col-span-7 bg-white dark:bg-brand-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-4">
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900 dark:text-slate-100 font-heading">Sales Performance by Region</h3>
+            <p class="text-xs text-slate-400 dark:text-slate-500">Continental share distribution of dynamic orders</p>
+          </div>
+          <div class="relative h-[285px]">
+            <canvas id="chart-region-bar"></canvas>
+          </div>
+        </div>
+
+        <!-- Revenue splits category donut -->
+        <div class="lg:col-span-5 bg-white dark:bg-brand-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-4">
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900 dark:text-slate-100 font-heading">Revenue Contribution by Category</h3>
+            <p class="text-xs text-slate-400 dark:text-slate-500">Aggregate category shares and operational contributions</p>
+          </div>
+          <div class="relative h-[285px]">
+            <canvas id="chart-donut-category"></canvas>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- =========================================================
+         PAGE/TAB 2: PRODUCT & CUSTOMER WORKSPACE
+         ========================================================= -->
+    <div id="tab-content-product" class="hidden space-y-6">
+      
+      <!-- Horizontal scorecards representing 5 primary Samsung products -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4" id="scorecard-divisions-row">
+        
+        <!-- smartphone scorecard -->
+        <div class="rounded-2xl bg-white dark:bg-brand-slate-900 border border-slate-150 dark:border-slate-800 p-5 shadow-sm flex flex-col justify-between hover:border-brand-primary/40 transition-colors">
+          <div class="flex justify-between items-start mb-3">
+            <div class="flex items-center gap-2">
+              <div class="p-2 rounded-lg bg-fuchsia-500/10 text-brand-primary">
+                <i data-lucide="smartphone" class="w-5 h-5"></i>
+              </div>
+              <h4 class="font-heading font-bold text-slate-900 dark:text-slate-100 text-sm">Smartphone</h4>
+            </div>
+            <span id="sc-share-Smartphone" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500">0%</span>
+          </div>
+          <div class="space-y-3 mt-2">
+            <div>
+              <span class="text-[10px] uppercase font-bold text-slate-400">Total Sales</span>
+              <div id="sc-revenue-Smartphone" class="text-lg font-extrabold text-slate-900 dark:text-slate-100">$0</div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 border-t border-slate-100 dark:border-slate-800 pt-2 text-xs">
+              <div>
+                <span class="text-[10px] text-slate-400 block pb-0.5">Units</span>
+                <span id="sc-units-Smartphone" class="font-bold text-slate-700 dark:text-slate-350">0</span>
+              </div>
+              <div>
+                <span class="text-[10px] text-slate-400 block pb-0.5">Net Profit</span>
+                <span id="sc-profit-Smartphone" class="font-bold text-emerald-500">$0</span>
+              </div>
+            </div>
+          </div>
+          <div class="mt-4 pt-2 border-t border-dashed border-slate-100 dark:border-slate-800 text-xs">
+            <span class="text-[9px] text-slate-450 block uppercase font-heading font-bold">Top Selling Model</span>
+            <span id="sc-best-Smartphone" class="font-extrabold text-slate-655 dark:text-slate-200 truncate block">Galaxy S24 Ultra</span>
+          </div>
+        </div>
+
+        <!-- tablet scorecard -->
+        <div class="rounded-2xl bg-white dark:bg-brand-slate-900 border border-slate-150 dark:border-slate-800 p-5 shadow-sm flex flex-col justify-between hover:border-brand-secondary/40 transition-colors">
+          <div class="flex justify-between items-start mb-3">
+            <div class="flex items-center gap-2">
+              <div class="p-2 rounded-lg bg-cyan-500/10 text-brand-secondary">
+                <i data-lucide="tablet" class="w-5 h-5"></i>
+              </div>
+              <h4 class="font-heading font-bold text-slate-900 dark:text-slate-100 text-sm">Tablet</h4>
+            </div>
+            <span id="sc-share-Tablet" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500">0%</span>
+          </div>
+          <div class="space-y-3 mt-2">
+            <div>
+              <span class="text-[10px] uppercase font-bold text-slate-400">Total Sales</span>
+              <div id="sc-revenue-Tablet" class="text-lg font-extrabold text-slate-900 dark:text-slate-100">$0</div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 border-t border-slate-100 dark:border-slate-800 pt-2 text-xs">
+              <div>
+                <span class="text-[10px] text-slate-400 block pb-0.5">Units</span>
+                <span id="sc-units-Tablet" class="font-bold text-slate-700 dark:text-slate-350">0</span>
+              </div>
+              <div>
+                <span class="text-[10px] text-slate-400 block pb-0.5">Net Profit</span>
+                <span id="sc-profit-Tablet" class="font-bold text-emerald-500">$0</span>
+              </div>
+            </div>
+          </div>
+          <div class="mt-4 pt-2 border-t border-dashed border-slate-100 dark:border-slate-800 text-xs">
+            <span class="text-[9px] text-slate-450 block uppercase font-heading font-bold">Top Selling Model</span>
+            <span id="sc-best-Tablet" class="font-extrabold text-slate-655 dark:text-slate-200 truncate block">Galaxy Tab S9 FE</span>
+          </div>
+        </div>
+
+        <!-- laptop scorecard -->
+        <div class="rounded-2xl bg-white dark:bg-brand-slate-900 border border-slate-150 dark:border-slate-800 p-5 shadow-sm flex flex-col justify-between hover:border-brand-tertiary/40 transition-colors">
+          <div class="flex justify-between items-start mb-3">
+            <div class="flex items-center gap-2">
+              <div class="p-2 rounded-lg bg-yellow-500/10 text-brand-tertiary">
+                <i data-lucide="laptop" class="w-5 h-5"></i>
+              </div>
+              <h4 class="font-heading font-bold text-slate-900 dark:text-slate-100 text-sm">Laptop</h4>
+            </div>
+            <span id="sc-share-Laptop" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500">0%</span>
+          </div>
+          <div class="space-y-3 mt-2">
+            <div>
+              <span class="text-[10px] uppercase font-bold text-slate-400">Total Sales</span>
+              <div id="sc-revenue-Laptop" class="text-lg font-extrabold text-slate-900 dark:text-slate-100">$0</div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 border-t border-slate-100 dark:border-slate-800 pt-2 text-xs">
+              <div>
+                <span class="text-[10px] text-slate-400 block pb-0.5">Units</span>
+                <span id="sc-units-Laptop" class="font-bold text-slate-700 dark:text-slate-350">0</span>
+              </div>
+              <div>
+                <span class="text-[10px] text-slate-400 block pb-0.5">Net Profit</span>
+                <span id="sc-profit-Laptop" class="font-bold text-emerald-500">$0</span>
+              </div>
+            </div>
+          </div>
+          <div class="mt-4 pt-2 border-t border-dashed border-slate-100 dark:border-slate-800 text-xs">
+            <span class="text-[9px] text-slate-450 block uppercase font-heading font-bold">Top Selling Model</span>
+            <span id="sc-best-Laptop" class="font-extrabold text-slate-655 dark:text-slate-200 truncate block">Galaxy Book4 Ultra</span>
+          </div>
+        </div>
+
+        <!-- TV scorecard -->
+        <div class="rounded-2xl bg-white dark:bg-brand-slate-900 border border-slate-150 dark:border-slate-800 p-5 shadow-sm flex flex-col justify-between hover:border-emerald-500/40 transition-colors">
+          <div class="flex justify-between items-start mb-3">
+            <div class="flex items-center gap-2">
+              <div class="p-2 rounded-lg bg-emerald-500/10 text-emerald-500">
+                <i data-lucide="tv" class="w-5 h-5"></i>
+              </div>
+              <h4 class="font-heading font-bold text-slate-900 dark:text-slate-100 text-sm">TV</h4>
+            </div>
+            <span id="sc-share-TV" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500">0%</span>
+          </div>
+          <div class="space-y-3 mt-2">
+            <div>
+              <span class="text-[10px] uppercase font-bold text-slate-400">Total Sales</span>
+              <div id="sc-revenue-TV" class="text-lg font-extrabold text-slate-900 dark:text-slate-100">$0</div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 border-t border-slate-100 dark:border-slate-800 pt-2 text-xs">
+              <div>
+                <span class="text-[10px] text-slate-400 block pb-0.5">Units</span>
+                <span id="sc-units-TV" class="font-bold text-slate-700 dark:text-slate-350">0</span>
+              </div>
+              <div>
+                <span class="text-[10px] text-slate-400 block pb-0.5">Net Profit</span>
+                <span id="sc-profit-TV" class="font-bold text-emerald-500">$0</span>
+              </div>
+            </div>
+          </div>
+          <div class="mt-4 pt-2 border-t border-dashed border-slate-100 dark:border-slate-800 text-xs">
+            <span class="text-[9px] text-slate-450 block uppercase font-heading font-bold">Top Selling Model</span>
+            <span id="sc-best-TV" class="font-extrabold text-slate-655 dark:text-slate-200 truncate block">The Frame TV</span>
+          </div>
+        </div>
+
+        <!-- accessories scorecard -->
+        <div class="rounded-2xl bg-white dark:bg-brand-slate-900 border border-slate-150 dark:border-slate-800 p-5 shadow-sm flex flex-col justify-between hover:border-violet-500/40 transition-colors">
+          <div class="flex justify-between items-start mb-3">
+            <div class="flex items-center gap-2">
+              <div class="p-2 rounded-lg bg-violet-500/10 text-violet-500">
+                <i data-lucide="watch" class="w-5 h-5"></i>
+              </div>
+              <h4 class="font-heading font-bold text-slate-900 dark:text-slate-100 text-sm">Accessories</h4>
+            </div>
+            <span id="sc-share-Accessories" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500">0%</span>
+          </div>
+          <div class="space-y-3 mt-2">
+            <div>
+              <span class="text-[10px] uppercase font-bold text-slate-400">Total Sales</span>
+              <div id="sc-revenue-Accessories" class="text-lg font-extrabold text-slate-900 dark:text-slate-100">$0</div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 border-t border-slate-100 dark:border-slate-800 pt-2 text-xs">
+              <div>
+                <span class="text-[10px] text-slate-400 block pb-0.5">Units</span>
+                <span id="sc-units-Accessories" class="font-bold text-slate-700 dark:text-slate-350">0</span>
+              </div>
+              <div>
+                <span class="text-[10px] text-slate-400 block pb-0.5">Net Profit</span>
+                <span id="sc-profit-Accessories" class="font-bold text-emerald-500">$0</span>
+              </div>
+            </div>
+          </div>
+          <div class="mt-4 pt-2 border-t border-dashed border-slate-100 dark:border-slate-800 text-xs">
+            <span class="text-[9px] text-slate-450 block uppercase font-heading font-bold">Top Selling Model</span>
+            <span id="sc-best-Accessories" class="font-extrabold text-slate-655 dark:text-slate-200 truncate block">Galaxy Watch Ultra</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Bento-style interactive representation of Category Contribution Treemap -->
+      <div class="bg-white dark:bg-brand-slate-900 border border-slate-150 dark:border-slate-800 rounded-2xl p-6 shadow-sm space-y-4">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900 dark:text-slate-100 font-heading">
+            Category Performance (Revenue Proportions)
+          </h3>
+          <p class="text-xs text-slate-400 dark:text-slate-500">
+            Dynamically scaled blocks representing strategic sales divisions with top product indicators
+          </p>
+        </div>
+        
+        <!-- Bento map container -->
+        <div class="grid grid-cols-1 md:grid-cols-6 gap-3 min-h-[350px]" id="bento-treemap-container">
+          <!-- Populated dynamic block layouts inside javascript dynamically -->
+        </div>
+      </div>
+
+      <!-- Secondary Row - Top Products & Customer segments distribution -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Top performing products bar list -->
+        <div class="lg:col-span-7 bg-white dark:bg-brand-slate-900 border border-slate-150 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-4">
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900 dark:text-slate-100 font-heading">Top Selling Products</h3>
+            <p class="text-xs text-slate-400 dark:text-slate-500">Leading income generators spanning chosen timeline filters</p>
+          </div>
+          <div class="relative h-[300px]">
+            <canvas id="chart-top-products"></canvas>
+          </div>
+        </div>
+
+        <!-- Audience details segmented pie -->
+        <div class="lg:col-span-5 bg-white dark:bg-brand-slate-900 border border-slate-150 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-4">
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900 dark:text-slate-100 font-heading">Customer Segment Distribution</h3>
+            <p class="text-xs text-slate-400 dark:text-slate-500">Income shares from retail, corporate, developer, and educational audiences</p>
+          </div>
+          <div class="relative h-[300px]">
+            <canvas id="chart-customer-pie"></canvas>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Growth Matrix Bubble Analysis chart -->
+      <div class="bg-white dark:bg-brand-slate-900 border border-slate-150 dark:border-slate-800 rounded-2xl p-6 shadow-sm space-y-4">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900 dark:text-slate-100 font-heading">Product Growth Matrix</h3>
+          <p class="text-xs text-slate-400 dark:text-slate-500">X: Shipped Quantity (Units Volume) | Y: Net profit margins (%) | Size: Sales size ($ revenue weight)</p>
+        </div>
+        <div class="relative h-[380px]">
+          <canvas id="chart-growth-bubble"></canvas>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+
+  <!-- =========================================================
+       JAVASCRIPT APPLICATION ENGINE (PURE & AUTONOMOUS)
+       ========================================================= -->
+  <script>
+    // App state storage
+    let salesRecords = [];
+    let currentTab = 'sales';
+    let currentDarkMode = true; // start with dark themed aesthetics
+
+    // Dynamic Filter State
+    let filters = {
+      startDate: '2025-01-01',
+      endDate: '2026-05-25',
+      category: 'All',
+      region: 'All',
+      customerType: 'All'
+    };
+
+    // References to initialized Charts to prevent overlaps or leaks
+    let initializedCharts = {};
+
+    // Static Category Products catalog
+    const CATEGORY_PRODUCTS = {
+      Smartphone: ["Galaxy S24 Ultra", "Galaxy S24+", "Galaxy Z Fold6", "Galaxy Z Flip6", "Galaxy A55 5G"],
+      Tablet: ["Galaxy Tab S9 Ultra", "Galaxy Tab S9 FE", "Galaxy Tab A9+"],
+      Laptop: ["Galaxy Book4 Pro", "Galaxy Book4 Ultra", "Galaxy Book Go"],
+      TV: ["Neo QLED 8K TV", "OLED S95D TV", "The Frame TV", "Crystal UHD 4K TV"],
+      Accessories: ["Galaxy Watch Ultra", "Galaxy Buds3 Pro", "SmartTag2 Pack", "Super Fast Charger 45W"]
+    };
+
+    // Cost rates & base margins
+    const PRODUCT_BASE_VALUES = {
+      "Galaxy S24 Ultra": { price: 1299, margin: 0.38 },
+      "Galaxy S24+": { price: 999, margin: 0.35 },
+      "Galaxy Z Fold6": { price: 1899, margin: 0.42 },
+      "Galaxy Z Flip6": { price: 1099, margin: 0.39 },
+      "Galaxy A55 5G": { price: 449, margin: 0.28 },
+      "Galaxy Tab S9 Ultra": { price: 1199, margin: 0.36 },
+      "Galaxy Tab S9 FE": { price: 449, margin: 0.25 },
+      "Galaxy Tab A9+": { price: 219, margin: 0.22 },
+      "Galaxy Book4 Pro": { price: 1449, margin: 0.34 },
+      "Galaxy Book4 Ultra": { price: 2399, margin: 0.40 },
+      "Galaxy Book Go": { price: 349, margin: 0.18 },
+      "Neo QLED 8K TV": { price: 3499, margin: 0.45 },
+      "OLED S95D TV": { price: 2599, margin: 0.42 },
+      "The Frame TV": { price: 1499, margin: 0.35 },
+      "Crystal UHD 4K TV": { price: 649, margin: 0.24 },
+      "Galaxy Watch Ultra": { price: 649, margin: 0.40 },
+      "Galaxy Buds3 Pro": { price: 249, margin: 0.38 },
+      "SmartTag2 Pack": { price: 99, margin: 0.50 },
+      "Super Fast Charger 45W": { price: 49, margin: 0.55 }
+    };
+
+    // ==========================================
+    // INITIALIZATION & SEED MOCK GENERATOR
+    // ==========================================
+    document.addEventListener("DOMContentLoaded", () => {
+      initAppTheme();
+      seedDefaultCRMData();
+      lucide.createIcons();
+    });
+
+    // Handle Theme Setup & LocalStorage persistence
+    function initAppTheme() {
+      const savedTheme = localStorage.getItem("samsung_crm_dark_theme");
+      if (savedTheme !== null) {
+        currentDarkMode = savedTheme === "true";
+      } else {
+        currentDarkMode = true; // default to standard ShopVibe dark slate
+      }
+      applyThemeToDOM();
+    }
+
+    function toggleDarkMode() {
+      currentDarkMode = !currentDarkMode;
+      localStorage.setItem("samsung_crm_dark_theme", String(currentDarkMode));
+      applyThemeToDOM();
+      onFilterChanged(); // Redraw charts with correct theme colors
+    }
+
+    function applyThemeToDOM() {
+      const sunIcon = document.getElementById("sun-icon");
+      const moonIcon = document.getElementById("moon-icon");
+
+      if (currentDarkMode) {
+        document.documentElement.classList.add("dark");
+        if (sunIcon) sunIcon.classList.remove("hidden");
+        if (moonIcon) moonIcon.classList.add("hidden");
+      } else {
+        document.documentElement.classList.remove("dark");
+        if (sunIcon) sunIcon.classList.add("hidden");
+        if (moonIcon) moonIcon.classList.remove("hidden");
+      }
+    }
+
+    // Toggle Mobile Drawer Menu
+    function toggleMobileSidebar(opened) {
+      const drawer = document.getElementById("mobile-sidebar");
+      if (opened) {
+        drawer.classList.remove("hidden");
+        drawer.classList.add("flex");
+      } else {
+        drawer.classList.add("hidden");
+      }
+    }
+
+    // Tab view toggler
+    function switchTab(tabId) {
+      currentTab = tabId;
+      const salesTab = document.getElementById("tab-content-sales");
+      const productTab = document.getElementById("tab-content-product");
+
+      const btnSales = document.getElementById("nav-btn-sales");
+      const btnProduct = document.getElementById("nav-btn-product");
+
+      const mSales = document.getElementById("m-nav-sales");
+      const mProduct = document.getElementById("m-nav-product");
+
+      const headerTitle = document.getElementById("header-page-title");
+      const headerSub = document.getElementById("header-page-subtitle");
+
+      if (tabId === 'sales') {
+        salesTab.classList.remove("hidden");
+        productTab.classList.add("hidden");
+
+        // Styling active Desktop Nav
+        btnSales.className = "w-full flex items-center gap-4 px-4 py-3.5 rounded-xl text-left bg-slate-800 border-l-4 border-l-brand-primary text-slate-100 cursor-pointer";
+        btnProduct.className = "w-full flex items-center gap-4 px-4 py-3.5 rounded-xl text-left text-slate-400 hover:bg-slate-800/50 hover:text-slate-100 border-l-4 border-l-transparent cursor-pointer";
+
+        // Styling Mobile active tab
+        mSales.className = "w-full flex items-center gap-4 px-4 py-3.5 rounded-xl text-left bg-slate-800 border-l-4 border-l-brand-primary text-slate-100";
+        mProduct.className = "w-full flex items-center gap-4 px-4 py-3.5 rounded-xl text-left text-slate-450 hover:bg-slate-800/30";
+
+        headerTitle.innerText = "Sales Performance Hub";
+        headerSub.innerText = "Interactive dashboard outlining strategic performance targets, regional revenue, and sales vectors";
+      } else {
+        salesTab.classList.add("hidden");
+        productTab.classList.remove("hidden");
+
+        // Styling Active Desktop Nav
+        btnProduct.className = "w-full flex items-center gap-4 px-4 py-3.5 rounded-xl text-left bg-slate-800 border-l-4 border-l-brand-primary text-slate-100 cursor-pointer";
+        btnSales.className = "w-full flex items-center gap-4 px-4 py-3.5 rounded-xl text-left text-slate-400 hover:bg-slate-800/50 hover:text-slate-100 border-l-4 border-l-transparent cursor-pointer";
+
+        // Styling Mobile active tab
+        mProduct.className = "w-full flex items-center gap-4 px-4 py-3.5 rounded-xl text-left bg-slate-800 border-l-4 border-l-brand-primary text-slate-100";
+        mSales.className = "w-full flex items-center gap-4 px-4 py-3.5 rounded-xl text-left text-slate-450 hover:bg-slate-800/30";
+
+        headerTitle.innerText = "Product & Customer Insights";
+        headerSub.innerText = "Detailed visual breakdown of product divisions, high-margin sellers, treemaps, and customer segment matrixes";
+      }
+
+      onFilterChanged(); // Redraw graphs for selected tab viewport
+    }
+
+    // Dynamic Seed Mock Maker
+    function seedDefaultCRMData() {
+      let mockArray = [];
+      let txIdCounter = 1;
+
+      const startDate = new Date("2025-01-01");
+      const endDate = new Date("2026-05-25");
+      const diffDays = Math.ceil(Math.abs(endDate - startDate) / (1000 * 60 * 60 * 24));
+
+      const catWeights = { Smartphone: 0.42, Tablet: 0.15, Laptop: 0.18, TV: 0.15, Accessories: 0.10 };
+      const regionWeights = { "North America": 0.35, "Europe": 0.28, "Asia Pacific": 0.22, "Latin America": 0.09, "Middle East & Africa": 0.06 };
+      const customerWeights = { Retail: 0.55, Corporate: 0.25, Education: 0.15, Developer: 0.05 };
+
+      // Helper pick-up
+      function selectWeighted(wMap) {
+        const rVal = Math.random();
+        let sum = 0;
+        for (const label in wMap) {
+          sum += wMap[label];
+          if (rVal <= sum) return label;
+        }
+        return Object.keys(wMap)[0];
+      }
+
+      // Density Loop
+      for (let dayOffset = 0; dayOffset < diffDays; dayOffset += 2) {
+        const activeDay = new Date(startDate);
+        activeDay.setDate(startDate.getDate() + dayOffset);
+
+        const currentMonth = activeDay.getMonth();
+        const holidaySeason = currentMonth >= 9 && currentMonth <= 11;
+        const smartphoneLaunch = currentMonth === 0 || currentMonth === 7;
+
+        let dailyRowsCount = 4 + Math.floor(Math.random() * 5);
+        if (holidaySeason) dailyRowsCount += 4;
+        if (smartphoneLaunch) dailyRowsCount += 3;
+
+        for (let rowIdx = 0; rowIdx < dailyRowsCount; rowIdx++) {
+          const category = selectWeighted(catWeights);
+          const products = CATEGORY_PRODUCTS[category];
+          const product = products[Math.floor(Math.random() * products.length)];
+          const region = selectWeighted(regionWeights);
+          const customerType = selectWeighted(customerWeights);
+
+          let quantity = 1 + Math.floor(Math.random() * 3);
+          if (customerType === 'Corporate') {
+            quantity = 8 + Math.floor(Math.random() * 25);
+          } else if (customerType === 'Education') {
+            quantity = 4 + Math.floor(Math.random() * 12);
+          }
+
+          const productConfig = PRODUCT_BASE_VALUES[product] || { price: 100, margin: 0.30 };
+          let salePrice = productConfig.price;
+
+          // Quantity discount logic
+          if (quantity > 10) salePrice *= 0.90;
+          if (holidaySeason) salePrice *= 0.95;
+
+          const totalRevenue = Math.round(quantity * salePrice * 100) / 100;
+          const randomProfitMarginOffset = Math.random() * 0.06 - 0.03; // +-3%
+          const profitability = Math.round(totalRevenue * (productConfig.margin + randomProfitMarginOffset) * 100) / 100;
+
+          mockArray.push({
+            id: `TX-${String(txIdCounter++).padStart(5, '0')}`,
+            date: activeDay.toISOString().split("T")[0],
+            category: category,
+            product: product,
+            region: region,
+            customerType: customerType,
+            units: quantity,
+            revenue: totalRevenue,
+            profit: profitability
+          });
+        }
+      }
+
+      // Sort chronological
+      salesRecords = mockArray.sort((a,b) => new Date(a.date) - new Date(b.date));
+
+      // Preset filters limits
+      if (salesRecords.length > 0) {
+        document.getElementById("filter-start-date").min = salesRecords[0].date;
+        document.getElementById("filter-end-date").min = salesRecords[0].date;
+        document.getElementById("filter-start-date").max = salesRecords[salesRecords.length - 1].date;
+        document.getElementById("filter-end-date").max = salesRecords[salesRecords.length - 1].date;
+
+        document.getElementById("filter-start-date").value = salesRecords[0].date;
+        document.getElementById("filter-end-date").value = salesRecords[salesRecords.length - 1].date;
+
+        filters.startDate = salesRecords[0].date;
+        filters.endDate = salesRecords[salesRecords.length - 1].date;
+      }
+
+      onFilterChanged();
+    }
+
+    // Re-seed trigger
+    function resetToMockData() {
+      seedDefaultCRMData();
+      alert("Samsung corporate CRM simulation data generated and rebuilt!");
+    }
+
+    // ==========================================
+    // FILTER ACTION & RENDERING COGNITION
+    // ==========================================
+    function onFilterChanged() {
+      filters.startDate = document.getElementById("filter-start-date").value;
+      filters.endDate = document.getElementById("filter-end-date").value;
+      filters.category = document.getElementById("filter-category").value;
+      filters.region = document.getElementById("filter-region").value;
+      filters.customerType = document.getElementById("filter-customer").value;
+
+      computeDashboardMetrics();
+    }
+
+    function clearAllFilters() {
+      if (salesRecords.length === 0) return;
+      document.getElementById("filter-start-date").value = salesRecords[0].date;
+      document.getElementById("filter-end-date").value = salesRecords[salesRecords.length - 1].date;
+      document.getElementById("filter-category").value = "All";
+      document.getElementById("filter-region").value = "All";
+      document.getElementById("filter-customer").value = "All";
+
+      onFilterChanged();
+    }
+
+    function setTimelineScope(monthsScope) {
+      if (salesRecords.length === 0) return;
+      const absoluteEnd = new Date(salesRecords[salesRecords.length - 1].date);
+      
+      if (monthsScope === -1) {
+        document.getElementById("filter-start-date").value = salesRecords[0].date;
+        document.getElementById("filter-end-date").value = salesRecords[salesRecords.length - 1].date;
+      } else {
+        const thresholdStart = new Date(absoluteEnd);
+        thresholdStart.setMonth(thresholdStart.getMonth() - monthsScope);
+        
+        let startStr = thresholdStart.toISOString().split("T")[0];
+        if (startStr < salesRecords[0].date) startStr = salesRecords[0].date;
+
+        document.getElementById("filter-start-date").value = startStr;
+        document.getElementById("filter-end-date").value = salesRecords[salesRecords.length - 1].date;
+      }
+      onFilterChanged();
+    }
+
+    // Destroy existing chart helper to allow fresh canvases redrawing
+    function clearChartRef(chartId) {
+      if (initializedCharts[chartId]) {
+        initializedCharts[chartId].destroy();
+        delete initializedCharts[chartId];
+      }
+    }
+
+    // ==========================================
+    // METRICS CALCULATION ENGINE
+    // ==========================================
+    function computeDashboardMetrics() {
+      // 1. Matched current selection list
+      const matchedScope = salesRecords.filter(r => {
+        const inDate = r.date >= filters.startDate && r.date <= filters.endDate;
+        const inCat = filters.category === 'All' || r.category === filters.category;
+        const inRegion = filters.region === 'All' || r.region === filters.region;
+        const inCust = filters.customerType === 'All' || r.customerType === filters.customerType;
+        return inDate && inCat && inRegion && inCust;
+      });
+
+      // Update Records sum upper badge
+      document.getElementById("active-record-badge").innerText = matchedScope.length.toLocaleString();
+
+      // Prior Scope for KPI percentages
+      const startD = new Date(filters.startDate);
+      const endD = new Date(filters.endDate);
+      const spanMs = endD - startD;
+      const priorStart = new Date(startD - spanMs);
+      const priorEnd = new Date(startD - (24 * 60 * 60 * 1000));
+      const priorStartStr = priorStart.toISOString().split("T")[0];
+      const priorEndStr = priorEnd.toISOString().split("T")[0];
+
+      const priorScope = salesRecords.filter(r => {
+        const inDate = r.date >= priorStartStr && r.date <= priorEndStr;
+        const inCat = filters.category === 'All' || r.category === filters.category;
+        const inRegion = filters.region === 'All' || r.region === filters.region;
+        const inCust = filters.customerType === 'All' || r.customerType === filters.customerType;
+        return inDate && inCat && inRegion && inCust;
+      });
+
+      // Summarize KPIs Current vs Prior
+      const currentRev = matchedScope.reduce((sum, r) => sum + r.revenue, 0);
+      const currentOrders = matchedScope.length;
+      const currentUnits = matchedScope.reduce((sum, r) => sum + r.units, 0);
+      const currentAOV = currentOrders > 0 ? (currentRev / currentOrders) : 0;
+      const currentProfit = matchedScope.reduce((sum, r) => sum + r.profit, 0);
+
+      const priorRev = priorScope.reduce((sum, r) => sum + r.revenue, 0);
+      const priorOrders = priorScope.length;
+      const priorUnits = priorScope.reduce((sum, r) => sum + r.units, 0);
+      const priorAOV = priorOrders > 0 ? (priorRev / priorOrders) : 0;
+
+      // Card rendering updates
+      document.getElementById("kpi-val-revenue").innerText = `$${Math.round(currentRev).toLocaleString()}`;
+      document.getElementById("kpi-val-orders").innerText = currentOrders.toLocaleString();
+      document.getElementById("kpi-val-units").innerText = currentUnits.toLocaleString();
+      document.getElementById("kpi-val-aov").innerText = `$${Math.round(currentAOV).toLocaleString()}`;
+
+      // Percentage variations computation
+      function renderPct(elementId, curr, prior) {
+        const badge = document.getElementById(elementId);
+        if (prior === 0) {
+          badge.className = "text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500";
+          badge.innerText = "+0.0%";
+          return;
+        }
+        const delta = ((curr - prior) / prior) * 100;
+        const formatted = delta.toFixed(1);
+        if (delta >= 0) {
+          badge.className = "text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500";
+          badge.innerText = `+${formatted}%`;
+        } else {
+          badge.className = "text-xs font-bold px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-550";
+          badge.innerText = `${formatted}%`;
+        }
+      }
+
+      renderPct("kpi-pct-revenue", currentRev, priorRev);
+      renderPct("kpi-pct-orders", currentOrders, priorOrders);
+      renderPct("kpi-pct-units", currentUnits, priorUnits);
+      renderPct("kpi-pct-aov", currentAOV, priorAOV);
+
+      // REDRAW ACTIVE CONFIGURATION VIEWPORT CHARTS
+      if (currentTab === 'sales') {
+        drawSalesPerformTab(matchedScope);
+      } else {
+        drawProductCustomerTab(matchedScope);
+      }
+    }
+
+    // ==========================================
+    // CHART DRAWER PAGE 1 (SALES VIEWS)
+    // ==========================================
+    function drawSalesPerformTab(dataList) {
+      // Resolve Theme configuration variables
+      const gridClr = currentDarkMode ? "rgba(255, 255, 255, 0.08)" : "rgba(15, 23, 42, 0.05)";
+      const labelClr = currentDarkMode ? "#94A3B8" : "#475569";
+      const tooltipBg = currentDarkMode ? "#0F172A" : "#FFFFFF";
+      const tooltipText = currentDarkMode ? "#E2E8F0" : "#1E293B";
+
+      // 1. Group by month timeline
+      const monthlySummary = {};
+      dataList.forEach(r => {
+        const monthId = r.date.substring(0, 7); // "YYYY-MM"
+        monthlySummary[monthId] = (monthlySummary[monthId] || 0) + r.revenue;
+      });
+      const sortedMonths = Object.keys(monthlySummary).sort();
+      const timelineLabels = sortedMonths.map(m => {
+        const [y, mn] = m.split("-");
+        const names = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        return `${names[parseInt(mn)-1]} '${y.substring(2)}`;
+      });
+      const revenuePoints = sortedMonths.map(m => monthlySummary[m]);
+
+      clearChartRef("monthlyTrend");
+      const ctxTrend = document.getElementById("chart-monthly-trend");
+      if (ctxTrend) {
+        const canvCtx = ctxTrend.getContext("2d");
+        const areaGrad = canvCtx.createLinearGradient(0,0,0, 260);
+        areaGrad.addColorStop(0, "rgba(219, 70, 239, 0.25)");
+        areaGrad.addColorStop(1, "rgba(219, 70, 239, 0.0)");
+
+        initializedCharts["monthlyTrend"] = new Chart(ctxTrend, {
+          type: 'line',
+          data: {
+            labels: timelineLabels,
+            datasets: [{
+              label: 'Gross Income',
+              data: revenuePoints,
+              borderColor: '#D946EF',
+              borderWidth: 3,
+              backgroundColor: areaGrad,
+              fill: true,
+              tension: 0.38,
+              pointBackgroundColor: '#D946EF',
+              pointBorderColor: '#FFFFFF',
+              pointRadius: 4.5,
+              pointHoverRadius: 7
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: tooltipBg,
+                titleColor: '#D946EF',
+                bodyColor: tooltipText,
+                borderColor: 'rgba(255,255,255,0.1)',
+                borderWidth: 1,
+                padding: 11
+              }
+            },
+            scales: {
+              x: { grid: { display: false }, ticks: { color: labelClr, font: { weight: 'bold', size: 10 } } },
+              y: { grid: { color: gridClr }, ticks: { color: labelClr, callback: v => `$${Math.round(v).toLocaleString()}` } }
+            }
+          }
+        });
+      }
+
+      // 2. Dual Axis comparison (Revenue vs Profit timeline)
+      const monthlyProfit = {};
+      dataList.forEach(r => {
+        const monthId = r.date.substring(0, 7);
+        monthlyProfit[monthId] = (monthlyProfit[monthId] || 0) + r.profit;
+      });
+      const profitPoints = sortedMonths.map(m => monthlyProfit[m]);
+
+      clearChartRef("revenueProfit");
+      const ctxDual = document.getElementById("chart-dual-axis");
+      if (ctxDual) {
+        initializedCharts["revenueProfit"] = new Chart(ctxDual, {
+          type: 'bar',
+          data: {
+            labels: timelineLabels,
+            datasets: [
+              {
+                type: 'bar',
+                label: 'Gross Revenue Sales',
+                data: revenuePoints,
+                backgroundColor: 'rgba(168, 85, 247, 0.65)',
+                borderColor: '#A855F7',
+                borderWidth: 1.5,
+                borderRadius: 8,
+                yAxisID: 'y'
+              },
+              {
+                type: 'line',
+                label: 'Operating Net Profit Margin',
+                data: profitPoints,
+                borderColor: '#22D3EE',
+                borderWidth: 3,
+                tension: 0.35,
+                fill: false,
+                pointBackgroundColor: '#22D3EE',
+                pointRadius: 4,
+                yAxisID: 'y1'
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { position: 'bottom', labels: { color: labelClr, font: { size: 11, weight: 'bold' } } },
+              tooltip: { backgroundColor: tooltipBg, bodyColor: tooltipText, padding: 10 }
+            },
+            scales: {
+              x: { grid: { display: false }, ticks: { color: labelClr } },
+              y: { type: 'linear', position: 'left', grid: { color: gridClr }, ticks: { color: labelClr, callback: v => `$${Math.round(v).toLocaleString()}` } },
+              y1: { type: 'linear', position: 'right', grid: { drawOnChartArea: false }, ticks: { color: '#22D3EE', callback: v => `$${Math.round(v).toLocaleString()}` } }
+            }
+          }
+        });
+      }
+
+      // 3. Sales regional distribution bar chart
+      const regions = ["North America", "Europe", "Asia Pacific", "Latin America", "Middle East & Africa"];
+      const regionalSum = {};
+      regions.forEach(rg => regionalSum[rg] = 0);
+      dataList.forEach(r => {
+        if (regionalSum[r.region] !== undefined) regionalSum[r.region] += r.revenue;
+      });
+
+      clearChartRef("regionalBar");
+      const ctxRegion = document.getElementById("chart-region-bar");
+      if (ctxRegion) {
+        initializedCharts["regionalBar"] = new Chart(ctxRegion, {
+          type: 'bar',
+          data: {
+            labels: regions,
+            datasets: [{
+              data: regions.map(rg => regionalSum[rg]),
+              backgroundColor: [
+                'rgba(217, 70, 239, 0.8)', /* primary fuchsia */
+                'rgba(34, 211, 238, 0.8)',  /* secondary cyan */
+                'rgba(250, 204, 21, 0.8)',  /* tertiary yellow */
+                'rgba(16, 185, 129, 0.8)',  /* emerald */
+                'rgba(139, 92, 246, 0.8)'   /* violet-purple */
+              ],
+              borderWidth: 1.5,
+              borderRadius: 8
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: { backgroundColor: tooltipBg, bodyColor: tooltipText }
+            },
+            scales: {
+              x: { grid: { display: false }, ticks: { color: labelClr, font: { size: 10, weight: 'bold' } } },
+              y: { grid: { color: gridClr }, ticks: { color: labelClr, callback: v => `$${Math.round(v).toLocaleString()}` } }
+            }
+          }
+        });
+      }
+
+      // 4. Product categories share donut chart
+      const divisions = ["Smartphone", "Tablet", "Laptop", "TV", "Accessories"];
+      const divisionSum = divisions.map(div => {
+        return dataList.filter(row => row.category === div).reduce((sum, row) => sum + row.revenue, 0);
+      });
+
+      clearChartRef("categoryDonut");
+      const ctxDonut = document.getElementById("chart-donut-category");
+      if (ctxDonut) {
+        initializedCharts["categoryDonut"] = new Chart(ctxDonut, {
+          type: 'doughnut',
+          data: {
+            labels: divisions,
+            datasets: [{
+              data: divisionSum,
+              backgroundColor: ['#D946EF', '#22D3EE', '#FACC15', '#10B981', '#8B5CF6'],
+              borderWidth: currentDarkMode ? 2 : 1,
+              borderColor: currentDarkMode ? '#0F172A' : '#FFFFFF'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { position: 'right', labels: { color: labelClr, font: { weight: 'bold', size: 10 } } },
+              tooltip: {
+                backgroundColor: tooltipBg,
+                bodyColor: tooltipText,
+                callbacks: {
+                  label: con => {
+                    const sum = divisionSum.reduce((a, b) => a + b, 0);
+                    const pct = ((con.raw / (sum || 1)) * 100).toFixed(1);
+                    return `Revenue: $${Math.round(con.raw).toLocaleString()} (${pct}%)`;
+                  }
+                }
+              }
+            },
+            cutout: '70%'
+          }
+        });
+      }
+    }
+
+
+    // ==========================================
+    // CHART DRAWER PAGE 2 (PRODUCT VIEWS)
+    // ==========================================
+    function drawProductCustomerTab(dataList) {
+      const gridClr = currentDarkMode ? "rgba(255, 255, 255, 0.08)" : "rgba(15, 23, 42, 0.05)";
+      const labelClr = currentDarkMode ? "#94A3B8" : "#475569";
+      const tooltipBg = currentDarkMode ? "#0F172A" : "#FFFFFF";
+      const tooltipText = currentDarkMode ? "#E2E8F0" : "#1E293B";
+
+      const categories = ["Smartphone", "Tablet", "Laptop", "TV", "Accessories"];
+      const totalRevAll = dataList.reduce((sum, r) => sum + r.revenue, 0) || 1;
+
+      // Stats Map by division
+      const scDataMap = {};
+
+      categories.forEach(cat => {
+        const catRows = dataList.filter(row => row.category === cat);
+        const catRevenue = catRows.reduce((a,b) => a + b.revenue, 0);
+        const catUnits = catRows.reduce((a,b) => a + b.units, 0);
+        const catProfit = catRows.reduce((a,b) => a + b.profit, 0);
+
+        // Find top selling model
+        const modelRev = {};
+        catRows.forEach(r => {
+          modelRev[r.product] = (modelRev[r.product] || 0) + r.revenue;
+        });
+        let topProd = "N/A";
+        let topVal = 0;
+        Object.entries(modelRev).forEach(([name, rev]) => {
+          if (rev > topVal) {
+            topProd = name;
+            topVal = rev;
+          }
+        });
+
+        const sharePercentage = (catRevenue / totalRevAll) * 100;
+
+        scDataMap[cat] = {
+          category: cat,
+          revenue: catRevenue,
+          units: catUnits,
+          profit: catProfit,
+          topProduct: topProd,
+          share: sharePercentage
+        };
+
+        // Render specific elements on Scorecards manually
+        const revEl = document.getElementById(`sc-revenue-${cat}`);
+        const uniEl = document.getElementById(`sc-units-${cat}`);
+        const proEl = document.getElementById(`sc-profit-${cat}`);
+        const shareEl = document.getElementById(`sc-share-${cat}`);
+        const bestEl = document.getElementById(`sc-best-${cat}`);
+
+        if (revEl) revEl.innerText = `$${Math.round(catRevenue).toLocaleString()}`;
+        if (uniEl) uniEl.innerText = catUnits.toLocaleString();
+        if (proEl) proEl.innerText = `$${Math.round(catProfit).toLocaleString()}`;
+        if (shareEl) shareEl.innerText = `${sharePercentage.toFixed(1)}% Share`;
+        if (bestEl) bestEl.innerText = topProd;
+      });
+
+      // Render Dynamic Bento block representation of Treemap
+      // Sort largest first
+      const sortedScorecards = Object.values(scDataMap).sort((a,b) => b.revenue - a.revenue);
+      const bentoContainer = document.getElementById("bento-treemap-container");
+      
+      const colorsDef = [
+        { bg: "bg-fuchsia-500", text: "text-white", accent: "text-fuchsia-200", grid: "md:col-span-3 md:row-span-2" },
+        { bg: "bg-cyan-500", text: "text-slate-900", accent: "text-cyan-950", grid: "md:col-span-3 md:row-span-1" },
+        { bg: "bg-yellow-500", text: "text-slate-900", accent: "text-amber-955", grid: "md:col-span-2 md:row-span-1" },
+        { bg: "bg-emerald-500", text: "text-white", accent: "text-emerald-100", grid: "md:col-span-2 md:row-span-1" },
+        { bg: "bg-violet-600", text: "text-white", accent: "text-violet-200", grid: "md:col-span-2 md:row-span-1" }
+      ];
+
+      if (bentoContainer) {
+        let bentoHtml = "";
+        sortedScorecards.forEach((item, index) => {
+          const cfg = colorsDef[index % colorsDef.length];
+          bentoHtml += `
+            <div class="rounded-2xl p-5 ${cfg.bg} ${cfg.text} ${cfg.grid} flex flex-col justify-between relative overflow-hidden group shadow cursor-pointer hover:shadow-lg hover:scale-[1.005] transition-all duration-300">
+              <!-- pattern overlay -->
+              <div class="absolute inset-0 opacity-5 bg-[linear-gradient(45deg,#fff_25%,transparent_25%),linear-gradient(-45deg,#fff_25%,transparent_25%)] bg-[size:16px_16px] pointer-events-none"></div>
+
+              <div class="relative z-10 flex justify-between items-start">
+                <div>
+                  <h5 class="font-heading font-black tracking-tight text-lg uppercase">${item.category}</h5>
+                  <span class="text-[10px] font-bold uppercase tracking-wider block opacity-80">Best Model: ${item.topProduct}</span>
+                </div>
+                <span class="text-xs font-bold bg-white/20 px-2 py-0.5 rounded-full">${item.share.toFixed(1)}% Share</span>
+              </div>
+
+              <div class="relative z-10 mt-6 md:mt-10">
+                <span class="text-[9px] uppercase tracking-wider block opacity-75">Active Revenue Volume</span>
+                <span class="text-2xl md:text-3xl font-black tracking-tight leading-none">$${Math.round(item.revenue).toLocaleString()}</span>
+                <div class="flex justify-between items-center text-xs mt-3 pt-2 border-t border-white/20 opacity-85">
+                  <span>${item.units.toLocaleString()} Shipped</span>
+                  <span>Avg Price: $${item.units > 0 ? Math.round(item.revenue / item.units) : 0}</span>
+                </div>
+              </div>
+            </div>
+          `;
+        });
+        bentoContainer.innerHTML = bentoHtml;
+      }
+
+      // 1. Top Selling Products List Chart (Horizontal Bar)
+      const topProductsMap = {};
+      dataList.forEach(r => {
+        topProductsMap[r.product] = (topProductsMap[r.product] || 0) + r.revenue;
+      });
+      const topProductsSorted = Object.entries(topProductsMap)
+        .sort((a,b) => b[1] - a[1])
+        .slice(0, 8); // top 8 products
+
+      clearChartRef("topProducts");
+      const ctxTop = document.getElementById("chart-top-products");
+      if (ctxTop) {
+        initializedCharts["topProducts"] = new Chart(ctxTop, {
+          type: 'bar',
+          data: {
+            labels: topProductsSorted.map(item => item[0]),
+            datasets: [{
+              data: topProductsSorted.map(item => item[1]),
+              backgroundColor: 'rgba(34, 211, 238, 0.85)', /* neon cyan */
+              borderColor: '#22D3EE',
+              borderWidth: 1.5,
+              borderRadius: 8
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            indexAxis: 'y', // horizontal bar list
+            plugins: {
+              legend: { display: false },
+              tooltip: { backgroundColor: tooltipBg, bodyColor: tooltipText }
+            },
+            scales: {
+              x: { grid: { color: gridClr }, ticks: { color: labelClr, callback: v => `$${Math.round(v).toLocaleString()}` } },
+              y: { grid: { display: false }, ticks: { color: labelClr, font: { weight: 'bold', size: 10 } } }
+            }
+          }
+        });
+      }
+
+      // 2. Customer organization segments
+      const segmentMap = { Retail: 0, Corporate: 0, Education: 0, Developer: 0 };
+      dataList.forEach(r => {
+        if (segmentMap[r.customerType] !== undefined) segmentMap[r.customerType] += r.revenue;
+      });
+
+      clearChartRef("customerPie");
+      const ctxCust = document.getElementById("chart-customer-pie");
+      if (ctxCust) {
+        initializedCharts["customerPie"] = new Chart(ctxCust, {
+          type: 'pie',
+          data: {
+            labels: Object.keys(segmentMap),
+            datasets: [{
+              data: Object.values(segmentMap),
+              backgroundColor: ['#D946EF', '#22D3EE', '#FACC15', '#8B5CF6'],
+              borderWidth: currentDarkMode ? 2 : 1,
+              borderColor: currentDarkMode ? '#0F172A' : '#FFFFFF'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { position: 'bottom', labels: { color: labelClr, font: { size: 11, weight: 'bold' } } },
+              tooltip: {
+                backgroundColor: tooltipBg,
+                bodyColor: tooltipText,
+                callbacks: {
+                  label: con => {
+                    const sum = Object.values(segmentMap).reduce((a,b)=>a+b, 0);
+                    const pct = ((con.raw / (sum || 1))*100).toFixed(1);
+                    return `${con.label}: $${Math.round(con.raw).toLocaleString()} (${pct}%)`;
+                  }
+                }
+              }
+            }
+          }
+        });
+      }
+
+      // 3. Product Growth Matrix (Bubble Chart)
+      const bubbleSummary = {};
+      dataList.forEach(r => {
+        if (!bubbleSummary[r.product]) {
+          bubbleSummary[r.product] = { revenue: 0, units: 0, profit: 0, category: r.category };
+        }
+        bubbleSummary[r.product].revenue += r.revenue;
+        bubbleSummary[r.product].units += r.units;
+        bubbleSummary[r.product].profit += r.profit;
+      });
+
+      const categoryColorMapping = {
+        Smartphone: '#D946EF',
+        Tablet: '#22D3EE',
+        Laptop: '#FACC15',
+        TV: '#10B981',
+        Accessories: '#8B5CF6'
+      };
+
+      const maxRevenueVal = Math.max(...Object.values(bubbleSummary).map(x => x.revenue)) || 1;
+
+      const bubbleDatasets = Object.entries(bubbleSummary).map(([name, stats]) => {
+        const marginPct = stats.revenue > 0 ? (stats.profit / stats.revenue) * 100 : 0;
+        // scale bubble radius between 6 and 26
+        const radius = 6 + (stats.revenue / maxRevenueVal) * 20;
+
+        return {
+          label: name,
+          data: [{
+            x: stats.units,
+            y: Math.max(10, Math.min(60, parseFloat(marginPct.toFixed(1)))),
+            r: radius
+          }],
+          backgroundColor: categoryColorMapping[stats.category] || "#22D3EE",
+          borderColor: currentDarkMode ? '#1E293B' : '#FFFFFF',
+          borderWidth: 1.5,
+          hoverRadius: radius + 2
+        };
+      });
+
+      clearChartRef("growthBubble");
+      const ctxBubble = document.getElementById("chart-growth-bubble");
+      if (ctxBubble) {
+        initializedCharts["growthBubble"] = new Chart(ctxBubble, {
+          type: 'bubble',
+          data: {
+            datasets: bubbleDatasets
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                display: true,
+                position: 'top',
+                labels: {
+                  boxWidth: 12,
+                  color: labelClr,
+                  font: { weight: 'bold', size: 10 },
+                  filter: (item) => {
+                    // Reduce clutter, show matching product groups representative models name
+                    const modelsGroup = ["Galaxy S24 Ultra", "Galaxy Tab S9 Ultra", "Galaxy Book4 Pro", "Neo QLED 8K TV", "Galaxy Watch Ultra"];
+                    return modelsGroup.includes(item.text);
+                  }
+                }
+              },
+              tooltip: {
+                backgroundColor: tooltipBg,
+                callbacks: {
+                  title: (context) => context[0].dataset.label || "Product Scale",
+                  label: (context) => {
+                    const d = context.raw;
+                    return `Sales Quantity: ${d.x} units | Profit Margin: ${d.y}% | Radius: ${Math.round(d.r)}`;
+                  }
+                }
+              }
+            },
+            scales: {
+              x: {
+                title: { display: true, text: 'Sales Vol (Quantity Sold index)', color: labelClr, font: { weight: 'bold', size: 11 } },
+                grid: { color: gridClr },
+                ticks: { color: labelClr }
+              },
+              y: {
+                title: { display: true, text: 'Operating margin (%)', color: labelClr, font: { weight: 'bold', size: 11 } },
+                grid: { color: gridClr },
+                ticks: { color: labelClr, callback: v => `${v}%` }
+              }
+            }
+          }
+        });
+      }
+    }
+
+
+    // ==========================================
+    // CORPORATE CSV FILE INGESTION (PAPAPARSE)
+    // ==========================================
+    function handleCSVUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      Papa.parse(file, {
+        header: true,
+        dynamicTyping: true,
+        skipEmptyLines: true,
+        complete: function(results) {
+          const rows = results.data;
+          
+          const parsedRecords = rows.map((row, index) => {
+            const dateVal = row.Date || row.date || new Date().toISOString().split("T")[0];
+            const catVal = row.Category || row.category || "Smartphone";
+            const prodVal = row.Product || row.product || row["Product Name"] || "Unknown Device";
+            const regVal = row.Region || row.region || "North America";
+            const custVal = row.CustomerType || row.customerType || row["Customer Type"] || "Retail";
+            const unitsVal = Number(row.Units || row.units || row["Units Sold"] || 1);
+            const revVal = Number(row.Revenue || row.revenue || row["Sales"] || 150);
+            const profitVal = Number(row.Profit || row.profit || (revVal * 0.35));
+
+            return {
+              id: `TX-CSV-${index}-${Math.floor(Math.random()*1000)}`,
+              date: String(dateVal),
+              category: String(catVal),
+              product: String(prodVal),
+              region: String(regVal),
+              customerType: String(custVal),
+              units: isNaN(unitsVal) ? 1 : unitsVal,
+              revenue: isNaN(revVal) ? 0 : revVal,
+              profit: isNaN(profitVal) ? 0 : profitVal
+            };
+          }).filter(r => r.revenue > 0);
+
+          if (parsedRecords.length > 0) {
+            salesRecords = parsedRecords.sort((a,b) => new Date(a.date) - new Date(b.date));
+
+            // update scopes boundaries
+            const minD = salesRecords[0].date;
+            const maxD = salesRecords[salesRecords.length-1].date;
+
+            document.getElementById("filter-start-date").min = minD;
+            document.getElementById("filter-end-date").min = minD;
+            document.getElementById("filter-start-date").max = maxD;
+            document.getElementById("filter-end-date").max = maxD;
+
+            document.getElementById("filter-start-date").value = minD;
+            document.getElementById("filter-end-date").value = maxD;
+
+            filters.startDate = minD;
+            filters.endDate = maxD;
+
+            onFilterChanged();
+            alert(`Parsed and aggregated ${parsedRecords.length} sales entries from corporate CSV dataset successfully!`);
+          } else {
+            alert("Error: No actionable records could be structured. Ensure headers contain: Date, Category, Product, Region, CustomerType, Units, Revenue, Profit.");
+          }
+        },
+        error: function(err) {
+          alert(`CSV Parse Error: ${err.message}`);
+        }
+      });
+
+      // Clear input element trigger
+      e.target.value = "";
+    }
+
+
+    // ==========================================
+    // EXPORT IMPLEMENTATION (CSV TEMPLATE & DYNAMIC OUT)
+    // ==========================================
+    function downloadCSVTemplate() {
+      const template = "Date,Category,Product,Region,CustomerType,Units,Revenue,Profit\n" +
+        "2026-05-20,Smartphone,Galaxy S24 Ultra,North America,Retail,4,5196,1950\n" +
+        "2026-05-21,Tablet,Galaxy Tab S9 FE,Europe,Education,8,3592,898\n" +
+        "2026-05-22,Laptop,Galaxy Book4 Ultra,Asia Pacific,Corporate,1,2399,959\n" +
+        "2026-05-23,TV,OLED S95D TV,Latin America,Retail,3,7797,3274\n" +
+        "2026-05-24,Accessories,Galaxy Buds3 Pro,Middle East & Africa,Developer,15,3735,1419";
+
+      const blob = new Blob([template], { type: "text/csv;charset=utf-8;" });
+      const uri = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = uri;
+      link.setAttribute("download", "samsung_crm_template.csv");
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    function triggerCSVExport() {
+      // Export active filtered records
+      const activeRows = salesRecords.filter(r => {
+        const inDate = r.date >= filters.startDate && r.date <= filters.endDate;
+        const inCat = filters.category === 'All' || r.category === filters.category;
+        const inRegion = filters.region === 'All' || r.region === filters.region;
+        const inCust = filters.customerType === 'All' || r.customerType === filters.customerType;
+        return inDate && inCat && inRegion && inCust;
+      });
+
+      if (activeRows.length === 0) {
+        alert("Empty dataset filters. No records to export to spreadsheet!");
+        return;
+      }
+
+      const headers = ["Order ID", "Date", "Category", "Product", "Region", "Customer Segment", "Units Sold", "Revenue ($)", "Profit Margin ($)"];
+      const compiledRows = activeRows.map(r => [
+        r.id,
+        r.date,
+        r.category,
+        r.product,
+        `"${r.region}"`,
+        r.customerType,
+        r.units,
+        r.revenue,
+        r.profit
+      ]);
+
+      const csvContent = [headers.join(","), ...compiledRows.map(row => row.join(","))].join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const anchor = document.createElement("a");
+      anchor.href = URL.createObjectURL(blob);
+      anchor.setAttribute("download", `samsung_sales_crm_filtered_${filters.startDate}_to_${filters.endDate}.csv`);
+      document.body.appendChild(anchor);
+      anchor.click();
+      document.body.removeChild(anchor);
+    }
+
+
+    // ==========================================
+    // EXPORT EXECUTIVE REPORT (DATA CHIPS PNG)
+    // ==========================================
+    function triggerPNGExport() {
+      try {
+        const matchingDraws = currentTab === 'sales'
+          ? [
+              { el: document.getElementById("chart-monthly-trend"), title: "Monthly Revenues" },
+              { el: document.getElementById("chart-dual-axis"), title: "Revenue vs Profit Dual Axis" },
+              { el: document.getElementById("chart-region-bar"), title: "Regional Shares" },
+              { el: document.getElementById("chart-donut-category"), title: "Category Splits" }
+            ]
+          : [
+              { el: document.getElementById("chart-top-products"), title: "Top Selling Equipment" },
+              { el: document.getElementById("chart-customer-pie"), title: "Segment Demographics" },
+              { el: document.getElementById("chart-growth-bubble"), title: "Product Growth matrix" }
+            ];
+
+        // Validating canvas existences
+        const validCanvases = matchingDraws.filter(e => e.el !== null);
+        if (validCanvases.length === 0) {
+          alert("Rendering error. Unable to isolate viewport chart elements for reports export.");
+          return;
+        }
+
+        const renderCanvas = document.createElement("canvas");
+        const ctx = renderCanvas.getContext("2d");
+        if (!ctx) return;
+
+        renderCanvas.width = 1200;
+        renderCanvas.height = 800;
+
+        // Apply visual context matching current setting theme
+        ctx.fillStyle = currentDarkMode ? "#0F172A" : "#FFFFFF";
+        ctx.fillRect(0, 0, 1200, 800);
+
+        // draw fuchsia branded decorative tag
+        ctx.fillStyle = "#D946EF";
+        ctx.beginPath();
+        ctx.arc(60, 60, 24, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = "bold 26px Poppins, sans-serif";
+        ctx.fillText("S", 51, 69);
+
+        // title and headers info
+        ctx.fillStyle = currentDarkMode ? "#F8FAFC" : "#0F172A";
+        ctx.font = "bold 22px Poppins, sans-serif";
+        ctx.fillText("SAMSUNG CRM EXECUTIVE SUMMARY", 100, 52);
+
+        // Date range subtitles
+        ctx.fillStyle = "#22D3EE";
+        ctx.font = "bold 12px Nunito, sans-serif";
+        ctx.fillText(`TIMEFRAME WINDOW: ${filters.startDate} TO ${filters.endDate} | PORTABLE PNG COMPILED`, 100, 74);
+
+        // divider layout line
+        ctx.strokeStyle = currentDarkMode ? "rgba(255, 255, 255, 0.1)" : "rgba(15, 23, 42, 0.08)";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(35, 95);
+        ctx.lineTo(1165, 95);
+        ctx.stroke();
+
+        // mini KPI reports side panel info
+        const activeScope = salesRecords.filter(r => {
+          const inDate = r.date >= filters.startDate && r.date <= filters.endDate;
+          const inCat = filters.category === 'All' || r.category === filters.category;
+          const inRegion = filters.region === 'All' || r.region === filters.region;
+          const inCust = filters.customerType === 'All' || r.customerType === filters.customerType;
+          return inDate && inCat && inRegion && inCust;
+        });
+
+        const activeRevenue = activeScope.reduce((sum, r)=>sum+r.revenue, 0);
+        const activeUnitsNum = activeScope.reduce((sum, r)=>sum+r.units, 0);
+
+        ctx.fillStyle = currentDarkMode ? "#94A3B8" : "#475569";
+        ctx.font = "bold 13px Poppins, sans-serif";
+        ctx.fillText(`Filtered Records: ${activeScope.length}`, 35, 126);
+        ctx.fillText(`Sum Income: $${Math.round(activeRevenue).toLocaleString()}`, 35, 148);
+        ctx.fillText(`Quantities: ${activeUnitsNum.toLocaleString()} devices`, 35, 170);
+
+        // Coordinate segments
+        const quadrantLayout = [
+          { x: 300, y: 150, w: 420, h: 280 },
+          { x: 745, y: 150, w: 420, h: 280 },
+          { x: 300, y: 470, w: 420, h: 280 },
+          { x: 745, y: 470, w: 420, h: 280 }
+        ];
+
+        validCanvases.forEach((item, index) => {
+          const coord = quadrantLayout[index % quadrantLayout.length];
+          // background card framing
+          ctx.fillStyle = currentDarkMode ? "#1E293B" : "#F8FAFC";
+          ctx.beginPath();
+          if (ctx.roundRect) {
+            ctx.roundRect(coord.x - 10, coord.y - 30, coord.w + 20, coord.h + 45, 12);
+          } else {
+            ctx.rect(coord.x - 10, coord.y - 30, coord.w + 20, coord.h + 45);
+          }
+          ctx.fill();
+
+          // Title label text
+          ctx.fillStyle = currentDarkMode ? "#FFFFFF" : "#0F172A";
+          ctx.font = "bold 11px Poppins, sans-serif";
+          ctx.fillText(item.title.toUpperCase(), coord.x, coord.y - 12);
+
+          // Draw canvas item image safely
+          ctx.drawImage(item.el, coord.x, coord.y, coord.w, coord.h);
+        });
+
+        ctx.fillStyle = "#A855F7";
+        ctx.font = "italic 11px Nunito, sans-serif";
+        ctx.fillText("Executive summary compiled automatically via ShopVibe HTML Client", 35, 770);
+
+        const imgUrl = renderCanvas.toDataURL("image/png");
+        const actDown = document.createElement("a");
+        actDown.href = imgUrl;
+        actDown.setAttribute("download", `samsung_executive_summary_${currentTab}_${filters.startDate}.png`);
+        document.body.appendChild(actDown);
+        actDown.click();
+        document.body.removeChild(actDown);
+      } catch (err) {
+        alert("Capture to PNG is restricted by iframe local sandbox limits. Print or save directly from browser inside dedicated tabs.");
+      }
+    }
+  </script>
+</body>
+</html>
